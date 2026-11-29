@@ -1,23 +1,21 @@
 // import { socket } from "./lib/socket";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import { Box } from "./components/Box";
+import { socket } from "./lib/socket";
 
 function App() {
-  // useEffect(() => {
-  //   socket.connect();
+  useEffect(() => {
+    socket.connect();
 
-  //   socket.on("connect", () => {
-  //     console.log("Connected:", socket.id);
-  //   });
+    socket.on("connect", () => {
+      console.log("Connected:", socket.id);
+    });
 
-  //   return () => {
-  //     socket.off("connect");
-  //     socket.disconnect();
-  //   };
-  // }, []);
-
-  // const GAME_BOARD = new Array(9).fill(null);
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
 
   const [gameBoard, setGameBoard] = useState<(number | null)[]>(
     new Array(9).fill(null),
@@ -53,6 +51,9 @@ function App() {
 
   const handleClick = (index: number) => {
     console.log(index);
+
+    if (gameBoard[index] !== null) return;
+
     const updatedGameBoard = gameBoard.map((box, i) => {
       if (index === i) {
         if (box === null) {
@@ -85,6 +86,8 @@ function App() {
   function handleGameReset() {
     setGameBoard(new Array(9).fill(null));
     setMessage("Start Playing");
+
+    socket.emit("message","this is a message from react")
   }
 
   return (
