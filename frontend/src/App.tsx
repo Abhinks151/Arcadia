@@ -1,21 +1,77 @@
-import { useEffect } from "react";
+// import { socket } from "./lib/socket";
+import { useEffect, useState } from "react";
+import "./App.css";
+import { Box } from "./components/Box";
 import { socket } from "./lib/socket";
 
 function App() {
+  const [gameBoard, setGameBoard] = useState<(number | null)[]>(
+    new Array(9).fill(null),
+  );
+  const [message, setMessage] = useState<string>("Start Playing");
+  const [isConnected, setIsConnected] = useState(false);
+
   useEffect(() => {
     socket.connect();
 
     socket.on("connect", () => {
       console.log("Connected:", socket.id);
+      setIsConnected(true);
+    });
+
+    socket.on("disconnect", () => {
+      setIsConnected(false);
+    });
+
+    socket.on("send-board", (data) => {
+      setGameBoard(data);
+    });
+
+    socket.on("game-completed", ({ winner }) => {
+      setMessage(
+        `Player ${winner === 1 ? "X" : "O"} won the match , reset and continue playing`,
+      );
     });
 
     return () => {
       socket.off("connect");
+      socket.off("disconnect");
+      socket.off("send-board");
       socket.disconnect();
     };
   }, []);
 
-  return <h1>Socket.IO Client</h1>;
+  const handleClick = (index: number) => {
+    socket.emit("handle-click", { index });
+  };
+
+  function handleGameReset() {
+    // setGameBoard(new Array(9).fill(null));
+
+    setMessage("Start Playing");
+
+    socket.emit("reset-board");
+  }
+
+  return (
+    <>
+      <div className="container">
+        <h1 id="player-identifier">{message}</h1>
+        <h1 id="player-identifier">{isConnected && "player is connected"}</h1>
+        <div className="board">
+          {gameBoard.map((box, index) => {
+            return (
+              <Box box={box} key={index} onClick={() => handleClick(index)} />
+            );
+          })}
+        </div>
+        <h1 id="title"></h1>
+        <button id="reset-btn" onClick={handleGameReset}>
+          Reset Game
+        </button>
+      </div>
+    </>
+  );
 }
 
 export default App;
