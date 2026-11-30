@@ -9,6 +9,7 @@ function App() {
     new Array(9).fill(null),
   );
   const [message, setMessage] = useState<string>("Start Playing");
+  const [player, setPlayer] = useState<"X" | "O" | null>(null);
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
@@ -25,6 +26,10 @@ function App() {
 
     socket.on("send-board", (data) => {
       setGameBoard(data);
+    });
+
+    socket.on("player-created", (data: { value: "X" | "O" }) => {
+      setPlayer(data.value);
     });
 
     socket.on("game-completed", ({ winner }) => {
@@ -58,6 +63,7 @@ function App() {
       <div className="container">
         <h1 id="player-identifier">{message}</h1>
         <h1 id="player-identifier">{isConnected && "player is connected"}</h1>
+        <h1 id="player-identifier">{player}</h1>
         <div className="board">
           {gameBoard.map((box, index) => {
             return (

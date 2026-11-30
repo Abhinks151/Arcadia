@@ -1,7 +1,8 @@
 import { getWinner } from "./get-winner.js";
+import { getPlayer } from "./player-registry.js";
 
 const gameBoard = new Array(9).fill(null);
-let turn = 1;
+let currentTurn = "X";
 let isGameOver = false;
 
 
@@ -11,7 +12,7 @@ export function getGameBoard() {
   return [...gameBoard]
 }
 
-export function makeMove(index: number) {
+export function makeMove(index: number, socketid: string) {
   if (
     !Number.isInteger(index) ||
     index < 0 ||
@@ -22,14 +23,20 @@ export function makeMove(index: number) {
     return null;
   }
 
-  gameBoard[index] = turn;
+  const player = getPlayer(socketid)
+  if (player === undefined) return null;
 
-  turn = turn === 1 ? 0 : 1;
+  if (currentTurn !== player.value) return null;
+
+  gameBoard[index] = player.value === "X" ? 1 : 0;
+
 
   const winner = getWinner(gameBoard)
   if (winner !== null) {
     isGameOver = true;
   }
+
+  currentTurn = currentTurn === "X" ? "O" : "X";
 
   return {
     board: getGameBoard(),
@@ -41,7 +48,7 @@ export function resetGame() {
   for (let i = 0; i < gameBoard.length; i++) {
     gameBoard[i] = null
   }
-  turn = 1;
+  currentTurn = "X";
   isGameOver = false;
 
   return getGameBoard()

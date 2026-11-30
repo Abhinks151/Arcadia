@@ -1,5 +1,6 @@
 import type { Server, Socket } from "socket.io";
 import { logSocketCommunication, resetGameBoard, sentGameBoard, updateGameBoard } from "./handlers/game-handlers.js";
+import { assignPlayer, deletePlayer } from "../game/player-registry.js";
 
 
 
@@ -7,6 +8,10 @@ import { logSocketCommunication, resetGameBoard, sentGameBoard, updateGameBoard 
 export function registerConnectionHandler(io: Server) {
   io.on("connection", (socket) => {
     console.log("client connected" + socket.id);
+
+    // assign player with value and store in players map
+    const player = assignPlayer(socket.id)
+    socket.emit("player-created",player)
 
     logSocketCommunication(socket)
     sentGameBoard(io, socket)
@@ -16,6 +21,7 @@ export function registerConnectionHandler(io: Server) {
 
 
     socket.on("disconnect", () => {
+      deletePlayer(socket.id)
       console.log("Client disconnected:", socket.id);
     });
   });

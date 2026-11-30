@@ -12,7 +12,7 @@ export function resetGameBoard(io: Server, socket: Socket) {
 
 export function updateGameBoard(io: Server, socket: Socket) {
   socket.on("handle-click", ({ index }) => {
-    const response = makeMove(index)
+    const response = makeMove(index, socket.id)
     if (response === null) return;
 
     io.emit("send-board", response.board);
