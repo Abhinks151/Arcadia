@@ -12,6 +12,9 @@ function App() {
   const [player, setPlayer] = useState<"X" | "O" | null>(null);
   const [isConnected, setIsConnected] = useState(false);
 
+  // Room management states
+  const [roomName, setRoomName] = useState<string>("");
+
   useEffect(() => {
     socket.connect();
 
@@ -51,16 +54,37 @@ function App() {
   };
 
   function handleGameReset() {
-    // setGameBoard(new Array(9).fill(null));
-
     setMessage("Start Playing");
-
     socket.emit("reset-board");
+  }
+
+  function handleRoomCreation() {
+    socket.emit("create-room", roomName);
+    setRoomName("");
+  }
+
+  function handleRoomJoining() {
+    socket.emit("join-room", roomName);
+    setRoomName("");
   }
 
   return (
     <>
       <div className="container">
+        <div>
+          <input
+            type="text"
+            value={roomName}
+            className="room-input"
+            onChange={(e) => setRoomName(e.target.value)}
+          />
+          <button id="room-action-btn" onClick={handleRoomCreation}>
+            create room
+          </button>
+          <button id="room-action-btn" onClick={handleRoomJoining}>
+            join room
+          </button>
+        </div>
         <h1 id="player-identifier">{message}</h1>
         <h1 id="player-identifier">{isConnected && "player is connected"}</h1>
         <h1 id="player-identifier">{player}</h1>
