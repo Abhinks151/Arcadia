@@ -1,5 +1,5 @@
 
-type Moves = "X" | "O"
+type Moves = 1 | 0
 
 type Player = {
   playerId: string
@@ -35,7 +35,7 @@ export function createRoom(roomName: string, socketId: string): Room | undefined
 
 
   const player: Player = {
-    value: "X",
+    value: 1,
     playerId: socketId
   }
 
@@ -44,13 +44,13 @@ export function createRoom(roomName: string, socketId: string): Room | undefined
   const room: Room = {
     roomId: roomName,
     players: [player],
-    currentPlayer: "X",
+    currentPlayer: 1,
     board
   }
 
   rooms.set(roomName, room)
 
-  console.log(rooms);
+  // console.log(rooms);
 
   return room;
 
@@ -81,7 +81,7 @@ export function joinRoom(roomName: string, socketId: string): Room | undefined {
 
 
   const player: Player = {
-    value: "O",
+    value: 0,
     playerId: socketId
   }
 
@@ -96,9 +96,33 @@ export function joinRoom(roomName: string, socketId: string): Room | undefined {
 
   rooms.set(roomName, room)
 
-  console.log(JSON.stringify(rooms.get(roomName)));
+  // console.log(JSON.stringify(rooms.get(roomName)));
 
   return room;
 
 
+}
+
+export function getRoom(roomId: string) {
+  if (!roomId) {
+    return undefined;
+  }
+
+  const room = rooms.get(roomId)
+  if (!room) {
+    return undefined;
+  }
+
+
+  return room;
+}
+
+
+export function updateRoom(room: Room) {
+  const roomExist = rooms.get(room.roomId)
+  if (!roomExist) {
+    return undefined;
+  }
+
+  rooms.set(room.roomId, room)
 }
