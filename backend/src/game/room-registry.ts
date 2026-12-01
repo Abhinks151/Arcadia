@@ -6,12 +6,16 @@ type Player = {
   value: Moves
 }
 
+type BoardType = null | number;
 
 type Room = {
   roomId: string,
   players: Player[],
   currentPlayer: Moves
+  board: BoardType[]
 }
+
+
 
 const rooms = new Map<string, Room>()
 
@@ -35,11 +39,13 @@ export function createRoom(roomName: string, socketId: string): Room | undefined
     playerId: socketId
   }
 
+  const board: BoardType[] = new Array(9).fill(null)
 
   const room: Room = {
     roomId: roomName,
     players: [player],
-    currentPlayer: "X"
+    currentPlayer: "X",
+    board
   }
 
   rooms.set(roomName, room)
