@@ -28,6 +28,7 @@ function App() {
     });
 
     socket.on("send-board", (data) => {
+      setMessage("Start Playing");
       setGameBoard(data);
     });
 

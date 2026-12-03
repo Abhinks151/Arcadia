@@ -68,17 +68,10 @@ export function joinRoom(roomName: string, socketId: string): Room | undefined {
   }
 
   const players = room.players;
+  // Only 2 players can join one room.
   if (players.length > 1) {
     return undefined;
   }
-
-  // let val: "X" | "O";
-  // if (players[0].value === "X") {
-  //   val = "O"
-  // } else {
-  //   val = "X"
-  // }
-
 
   const player: Player = {
     value: 0,
@@ -86,17 +79,10 @@ export function joinRoom(roomName: string, socketId: string): Room | undefined {
   }
 
 
-  // const room: Room = {
-  //   roomId: roomName,
-  //   players: [player],
-  //   currentPlayer: "X"
-  // }
-
   room.players.push(player)
 
   rooms.set(roomName, room)
 
-  // console.log(JSON.stringify(rooms.get(roomName)));
 
   return room;
 
