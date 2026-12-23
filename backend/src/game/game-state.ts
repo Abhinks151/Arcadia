@@ -1,55 +1,84 @@
 import { getWinner } from "./get-winner.js";
-import { getPlayer } from "./player-registry.js";
+import { getRoom, updateRoom } from "./room-registry.js";
 
-const gameBoard = new Array(9).fill(null);
-let currentTurn = "X";
+
 let isGameOver = false;
 
 
-export function getGameBoard() {
+export function getGameBoard(roomId: string) {
+  const room = getRoom(roomId)
+  if (!room) {
+    return undefined;
+  }
 
-  //return a copy not the exact gameBoard reference
-  return [...gameBoard]
+  return [...room.board]
 }
 
-export function makeMove(index: number, socketid: string) {
+
+export function resetGame(roomId: string) {
+
+  const room = getRoom(roomId)
+  if (!room) {
+    return undefined;
+  }
+
+  for (let i = 0; i < room.board.length; i++) {
+    room.board[i] = null
+  }
+  room.currentPlayer = 1;
+  isGameOver = false;
+
+
+  updateRoom(room)
+
+  return getGameBoard(roomId)
+}
+
+
+export function makeMove(roomid: string, socketId: string, index: number) {
+  const room = getRoom(roomid)
+  if (!room) {
+    return undefined;
+  }
+
+  const player = room.players.filter((client) => client.playerId === socketId);
+  if (player.length > 1) {
+    return undefined
+  }
+
+
+
+  // validate the index
   if (
     !Number.isInteger(index) ||
     index < 0 ||
-    index >= gameBoard.length ||
+    index >= room.board.length ||
     isGameOver ||
-    gameBoard[index] !== null
+    room.board[index] !== null
   ) {
     return null;
   }
 
-  const player = getPlayer(socketid)
-  if (player === undefined) return null;
 
-  if (currentTurn !== player.value) return null;
+  if (room.currentPlayer !== player[0].value) {
+    return null;
+  }
 
-  gameBoard[index] = player.value === "X" ? 1 : 0;
+  room.board[index] = player[0].value;
+
+  room.currentPlayer = room.currentPlayer === 1 ? 0 : 1;
 
 
-  const winner = getWinner(gameBoard)
+  const winner = getWinner(room.board)
   if (winner !== null) {
     isGameOver = true;
   }
 
-  currentTurn = currentTurn === "X" ? "O" : "X";
+
+  updateRoom(room)
 
   return {
-    board: getGameBoard(),
+    board: getGameBoard(room?.roomId),
     winner
   }
-}
-
-export function resetGame() {
-  for (let i = 0; i < gameBoard.length; i++) {
-    gameBoard[i] = null
-  }
-  currentTurn = "X";
-  isGameOver = false;
-
-  return getGameBoard()
 }
